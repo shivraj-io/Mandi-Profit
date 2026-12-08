@@ -1,0 +1,11 @@
+# Root gitignore for MandiProfit
+.env
+backend/.env
+frontend/.env.local
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
+frontend/.next/
+.DS_Store

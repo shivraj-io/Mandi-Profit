@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* High-contrast, sunlight-readable palette designed for outdoor mobile use */
+:root {
+  --bg-page: #f6f8f5;
+  --text-primary: #142118;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
