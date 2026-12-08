@@ -5,14 +5,19 @@ at startup, and prevents accidental secret leakage in debug prints or logs.
 """
 
 from functools import lru_cache
+from typing import Literal
+
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    # Deployment environment ("development" keeps /docs enabled; "production" disables Swagger/OpenAPI)
+    environment: Literal["development", "production"] = Field(default="development")
+
     # Database connection string (PostgreSQL via psycopg3)
     database_url: str = Field(
-        default="postgresql+psycopg://mandiprofit:mandiprofit_dev_password@localhost:5432/mandiprofit"
+        default="postgresql+psycopg://mandiprofit:mandiprofit_dev_password@localhost:5433/mandiprofit"
     )
 
     # Server-side Data.gov.in API key. SecretStr masks the value in repr()/str().
@@ -34,6 +39,9 @@ class Settings(BaseSettings):
 
     # Hours after the last successful sync before cached rates are marked stale
     stale_threshold_hours: int = Field(default=24, ge=1)
+
+    # Per-IP rate limit (requests/minute) on public read endpoints (0 disables in tests)
+    rate_limit_per_minute: int = Field(default=120, ge=0, le=10000)
 
     # Comma-separated frontend origins allowed via CORS
     cors_origins: str = Field(default="http://localhost:3000,http://127.0.0.1:3000")

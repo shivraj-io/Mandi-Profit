@@ -10,8 +10,8 @@ services:
       POSTGRES_PASSWORD: mandiprofit_dev_password
       POSTGRES_DB: mandiprofit
     ports:
-      # Exposed on host port 5433 to avoid colliding with a local PostgreSQL service on 5432
-      - "5433:5432"
+      # Bind strictly to localhost (127.0.0.1) on port 5433 so LAN/external hosts cannot reach DB
+      - "127.0.0.1:5433:5432"
     volumes:
       - mandiprofit_pgdata:/var/lib/postgresql/data
     healthcheck:

@@ -118,7 +118,9 @@ def _seed_sample() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    configure_logging()
+    settings = get_settings()
+    secret = settings.data_gov_api_key.get_secret_value().strip()
+    configure_logging(secret_values=(secret,) if secret else ())
     parser = argparse.ArgumentParser(description="MandiProfit operational CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("sync", help="Run a single AGMARKNET ingestion sync")

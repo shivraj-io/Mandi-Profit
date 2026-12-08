@@ -19,8 +19,9 @@ logger = logging.getLogger(__name__)
 
 
 def run_worker() -> None:
-    configure_logging()
     settings = get_settings()
+    secret = settings.data_gov_api_key.get_secret_value().strip()
+    configure_logging(secret_values=(secret,) if secret else ())
     stop_event = Event()
 
     def _handle_signal(signum: int, _frame: object) -> None:

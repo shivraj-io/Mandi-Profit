@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import enforce_rate_limit
 from app.db.session import get_db
 from app.schemas.prices import FiltersResponse, FreshnessInfo, HealthResponse, PricesResponse
 from app.services.queries import (
@@ -44,7 +45,7 @@ def health_check(
         )
 
 
-@router.get("/filters", response_model=FiltersResponse)
+@router.get("/filters", response_model=FiltersResponse, dependencies=[Depends(enforce_rate_limit)])
 def list_filters(
     response: Response,
     state: str | None = Query(default=None, max_length=120),
@@ -64,7 +65,7 @@ def list_filters(
     )
 
 
-@router.get("/prices", response_model=PricesResponse)
+@router.get("/prices", response_model=PricesResponse, dependencies=[Depends(enforce_rate_limit)])
 def list_prices(
     response: Response,
     state: str | None = Query(default=None, max_length=120),

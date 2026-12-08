@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 import { fetchFilters, fetchPrices } from "@/lib/api";
@@ -9,6 +10,7 @@ import type { FiltersResponse, PricesResponse } from "@/lib/types";
 import { EmptyState } from "./EmptyState";
 import { FilterBar, type FilterSelection } from "./FilterBar";
 import { FreshnessBanner } from "./FreshnessBanner";
+import { MandiLogo } from "./MandiLogo";
 import { MarketSnapshot } from "./MarketSnapshot";
 import { PriceResults } from "./PriceResults";
 
@@ -215,29 +217,17 @@ export function MandiDashboard({
       {/* Grounded Full-Width Krishi Masthead */}
       <header className="border-b border-[#0f2c18] bg-[#163d22] text-white">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-[#e8b44c]">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-4 w-4"
-                >
-                  <path d="M12 21V9" />
-                  <path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5Z" />
-                  <path d="M12 13c3 0 5-2 5-5-3 0-5 2-5 5Z" />
-                  <path d="M12 9c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4Z" />
-                  <path d="M12 9c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4Z" />
-                </svg>
-              </span>
-              <span className="text-sm font-bold tracking-tight text-[#e8b44c]">
-                {lang === "hi" ? "मंडी प्रॉफिट" : "MandiProfit"}
-              </span>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-3">
+              <MandiLogo className="h-12 w-12" />
+              <div>
+                <span className="block text-base font-bold leading-tight tracking-tight text-[#e8b44c]">
+                  {lang === "hi" ? "मंडी प्रॉफिट" : "MandiProfit"}
+                </span>
+                <span className="block text-[11px] font-medium text-emerald-100/75">
+                  {lang === "hi" ? "मध्य प्रदेश मंडी भाव" : "Madhya Pradesh Mandi Rates"}
+                </span>
+              </div>
             </div>
             <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{t.title}</h1>
             <p className="max-w-2xl text-xs text-emerald-100/85 sm:text-sm">{t.subtitle}</p>
