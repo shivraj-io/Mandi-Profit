@@ -257,9 +257,20 @@ def run_ingestion_sync(
         skipped = 0
         flagged = 0
 
+        target_state = cfg.ingest_state.strip().casefold()
+        target_district = cfg.ingest_district.strip().casefold()
+
         for raw in raw_records:
             rec = normalize_record(raw, default_price_unit=cfg.default_price_unit)
             if rec is None:
+                skipped += 1
+                continue
+            # Data.gov.in tokenizes `filters[state]` (e.g., "Madhya Pradesh" also matches
+            # "Andhra Pradesh" / "Uttar Pradesh"), so enforce exact match client-side.
+            if target_state and rec.state.casefold() != target_state:
+                skipped += 1
+                continue
+            if target_district and rec.district.casefold() != target_district:
                 skipped += 1
                 continue
             if rec.is_price_inconsistent:
