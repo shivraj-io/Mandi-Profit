@@ -58,6 +58,9 @@ export interface Translations {
     sortModalAsc: string;
     sortMaxDesc: string;
     sortMarketAsc: string;
+    searchBtn: string;
+    searchingBtn: string;
+    pendingHint: string;
     reset: string;
   };
   results: {
@@ -141,6 +144,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       sortModalAsc: "Common Price: Lowest First",
       sortMaxDesc: "Max Price: Highest First",
       sortMarketAsc: "Mandi Name: A to Z",
+      searchBtn: "Search Rates",
+      searchingBtn: "Searching...",
+      pendingHint: "Click Search Rates to apply your selected filters.",
       reset: "Reset Filters",
     },
     results: {
@@ -223,6 +229,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       sortModalAsc: "मुख्य भाव: सबसे कम पहले",
       sortMaxDesc: "अधिकतम भाव: सबसे ज़्यादा पहले",
       sortMarketAsc: "मंडी नाम: A से Z",
+      searchBtn: "भाव देखें",
+      searchingBtn: "खोज रहे हैं...",
+      pendingHint: "चुने गए फ़िल्टर के अनुसार भाव देखने के लिए 'भाव देखें' दबाएं।",
       reset: "फ़िल्टर साफ़ करें",
     },
     results: {

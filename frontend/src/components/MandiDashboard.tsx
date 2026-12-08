@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchFilters, fetchPrices } from "@/lib/api";
 import { TRANSLATIONS, type Language } from "@/lib/i18n";
@@ -33,26 +32,37 @@ interface MandiDashboardProps {
   initialPrices?: PricesResponse | null;
 }
 
+function selectionsEqual(a: FilterSelection, b: FilterSelection): boolean {
+  return (
+    a.state === b.state &&
+    a.district === b.district &&
+    a.commodity === b.commodity &&
+    a.variety === b.variety &&
+    a.grade === b.grade &&
+    a.arrivalDate === b.arrivalDate &&
+    a.sortBy === b.sortBy &&
+    a.sortOrder === b.sortOrder
+  );
+}
+
 /**
  * Interactive MandiProfit dashboard hydrated directly from Server Component data.
  *
- * Performance optimizations:
- * 1. Consumes SSR `initialFilters` and `initialPrices` on first paint — zero client
- *    request waterfall and zero layout shift (CLS) on initial load.
- * 2. Cancels superseded filter/price requests via `AbortController` on rapid taps.
- * 3. Keeps existing MarketSnapshot & PriceResults softly visible (`opacity-65`) during
- *    refetch instead of unmounting them, preventing vertical layout jumps.
+ * Explicit Search Flow:
+ * - `draftSelection` drives cascading `/v1/filters` dropdowns immediately so users see
+ *   valid crops/varieties/grades for the district they are picking.
+ * - `appliedSelection` updates only when the user clicks "Search Rates / भाव देखें"
+ *   (or Reset / Pagination), triggering `/v1/prices` and updating the shareable URL.
  */
 export function MandiDashboard({
   initialSelection = DEFAULT_SELECTION,
   initialFilters = null,
   initialPrices = null,
 }: MandiDashboardProps) {
-  const router = useRouter();
-
   // Default to Hindi (`hi`) so SSR HTML and initial client render match cleanly
   const [lang, setLang] = useState<Language>("hi");
-  const [selection, setSelection] = useState<FilterSelection>(initialSelection);
+  const [draftSelection, setDraftSelection] = useState<FilterSelection>(initialSelection);
+  const [appliedSelection, setAppliedSelection] = useState<FilterSelection>(initialSelection);
   const [page, setPage] = useState<number>(1);
   const [filters, setFilters] = useState<FiltersResponse | null>(initialFilters);
   const [prices, setPrices] = useState<PricesResponse | null>(initialPrices);
@@ -86,27 +96,29 @@ export function MandiDashboard({
     }
   }, []);
 
-  // Sync filter changes to URL without triggering an unnecessary replace on initial mount
+  // Sync applied filter state to URL via History API so Next.js doesn't re-fetch RSC
   useEffect(() => {
     if (skipInitialUrlSyncRef.current) {
       skipInitialUrlSyncRef.current = false;
       return;
     }
     const params = new URLSearchParams();
-    if (selection.state && selection.state !== DEFAULT_STATE) params.set("state", selection.state);
-    if (selection.district) params.set("district", selection.district);
-    if (selection.commodity) params.set("commodity", selection.commodity);
-    if (selection.variety) params.set("variety", selection.variety);
-    if (selection.grade) params.set("grade", selection.grade);
-    if (selection.arrivalDate) params.set("arrival_date", selection.arrivalDate);
-    if (selection.sortBy !== "modal_price") params.set("sort_by", selection.sortBy);
-    if (selection.sortOrder !== "desc") params.set("sort_order", selection.sortOrder);
+    if (appliedSelection.state && appliedSelection.state !== DEFAULT_STATE) {
+      params.set("state", appliedSelection.state);
+    }
+    if (appliedSelection.district) params.set("district", appliedSelection.district);
+    if (appliedSelection.commodity) params.set("commodity", appliedSelection.commodity);
+    if (appliedSelection.variety) params.set("variety", appliedSelection.variety);
+    if (appliedSelection.grade) params.set("grade", appliedSelection.grade);
+    if (appliedSelection.arrivalDate) params.set("arrival_date", appliedSelection.arrivalDate);
+    if (appliedSelection.sortBy !== "modal_price") params.set("sort_by", appliedSelection.sortBy);
+    if (appliedSelection.sortOrder !== "desc") params.set("sort_order", appliedSelection.sortOrder);
 
     const qs = params.toString();
-    router.replace(qs ? `/?${qs}` : "/", { scroll: false });
-  }, [router, selection]);
+    window.history.replaceState(null, "", qs ? `/?${qs}` : "/");
+  }, [appliedSelection]);
 
-  // Fetch cascading filter dropdown options whenever state, district, or crop changes
+  // Update cascading dropdown options immediately as the user picks State/District/Crop
   useEffect(() => {
     if (skipInitialFiltersRef.current) {
       skipInitialFiltersRef.current = false;
@@ -118,9 +130,9 @@ export function MandiDashboard({
 
     fetchFilters(
       {
-        state: selection.state || undefined,
-        district: selection.district || undefined,
-        commodity: selection.commodity || undefined,
+        state: draftSelection.state || undefined,
+        district: draftSelection.district || undefined,
+        commodity: draftSelection.commodity || undefined,
       },
       controller.signal,
     )
@@ -139,9 +151,9 @@ export function MandiDashboard({
       });
 
     return () => controller.abort();
-  }, [selection.state, selection.district, selection.commodity, lang]);
+  }, [draftSelection.state, draftSelection.district, draftSelection.commodity, lang]);
 
-  // Fetch matching mandi rates whenever any filter, sort, or page changes
+  // Fetch matching mandi rates when `appliedSelection` (via Search button) or `page` changes
   useEffect(() => {
     if (skipInitialPricesRef.current) {
       skipInitialPricesRef.current = false;
@@ -153,14 +165,14 @@ export function MandiDashboard({
 
     fetchPrices(
       {
-        state: selection.state || undefined,
-        district: selection.district || undefined,
-        commodity: selection.commodity || undefined,
-        variety: selection.variety || undefined,
-        grade: selection.grade || undefined,
-        arrivalDate: selection.arrivalDate || undefined,
-        sortBy: selection.sortBy,
-        sortOrder: selection.sortOrder,
+        state: appliedSelection.state || undefined,
+        district: appliedSelection.district || undefined,
+        commodity: appliedSelection.commodity || undefined,
+        variety: appliedSelection.variety || undefined,
+        grade: appliedSelection.grade || undefined,
+        arrivalDate: appliedSelection.arrivalDate || undefined,
+        sortBy: appliedSelection.sortBy,
+        sortOrder: appliedSelection.sortOrder,
         page,
         pageSize: 25,
       },
@@ -181,34 +193,48 @@ export function MandiDashboard({
       });
 
     return () => controller.abort();
-  }, [selection, page, lang]);
+  }, [appliedSelection, page, lang]);
 
-  const handleFilterChange = useCallback((patch: Partial<FilterSelection>) => {
-    setPage(1);
-    setSelection((prev) => ({ ...prev, ...patch }));
+  const handleDraftChange = useCallback((patch: Partial<FilterSelection>) => {
+    setDraftSelection((prev) => ({ ...prev, ...patch }));
   }, []);
+
+  const handleSearch = useCallback(() => {
+    setPage(1);
+    setAppliedSelection(draftSelection);
+  }, [draftSelection]);
 
   const handleClearOptional = useCallback(() => {
     setPage(1);
-    setSelection((prev) => ({ ...prev, variety: "", grade: "", arrivalDate: "" }));
+    setDraftSelection((prev) => {
+      const next = { ...prev, variety: "", grade: "", arrivalDate: "" };
+      setAppliedSelection(next);
+      return next;
+    });
   }, []);
 
   const handleResetAll = useCallback(() => {
     setPage(1);
-    setSelection(DEFAULT_SELECTION);
+    setDraftSelection(DEFAULT_SELECTION);
+    setAppliedSelection(DEFAULT_SELECTION);
   }, []);
+
+  const hasPendingChanges = useMemo(
+    () => !selectionsEqual(draftSelection, appliedSelection),
+    [draftSelection, appliedSelection],
+  );
 
   const t = TRANSLATIONS[lang];
   const freshness = prices?.freshness ?? filters?.freshness ?? null;
   const resolvedDate = prices?.applied_filters.arrival_date ?? filters?.latest_arrival_date ?? null;
   const priceUnit = prices?.price_unit ?? "INR/quintal";
   const hasOptionalFilters = Boolean(
-    selection.variety || selection.grade || selection.arrivalDate,
+    appliedSelection.variety || appliedSelection.grade || appliedSelection.arrivalDate,
   );
   const highlightTopRate =
     page === 1 &&
-    selection.sortBy === "modal_price" &&
-    selection.sortOrder === "desc" &&
+    appliedSelection.sortBy === "modal_price" &&
+    appliedSelection.sortOrder === "desc" &&
     (prices?.items.length ?? 0) > 1;
 
   return (
@@ -277,10 +303,13 @@ export function MandiDashboard({
         {/* Search, Popular Crop Shortcuts & Filters */}
         <FilterBar
           filters={filters}
-          selection={selection}
-          loading={loadingFilters}
+          selection={draftSelection}
+          loadingFilters={loadingFilters}
+          loadingPrices={loadingPrices}
+          hasPendingChanges={hasPendingChanges}
           lang={lang}
-          onChange={handleFilterChange}
+          onChange={handleDraftChange}
+          onSearch={handleSearch}
           onReset={handleResetAll}
         />
 
