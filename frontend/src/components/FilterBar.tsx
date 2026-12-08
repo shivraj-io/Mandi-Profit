@@ -1,6 +1,14 @@
 "use client";
 
-import { formatArrivalDate, formatGradeLabel, formatVarietyLabel } from "@/lib/format";
+import {
+  formatArrivalDate,
+  formatCropLabel,
+  formatDistrictLabel,
+  formatGradeLabel,
+  formatStateLabel,
+  formatVarietyLabel,
+} from "@/lib/format";
+import { TRANSLATIONS, type Language } from "@/lib/i18n";
 import type { FiltersResponse, SortField, SortOrder } from "@/lib/types";
 
 export interface FilterSelection {
@@ -18,6 +26,7 @@ interface FilterBarProps {
   filters: FiltersResponse | null;
   selection: FilterSelection;
   loading: boolean;
+  lang: Language;
   onChange: (patch: Partial<FilterSelection>) => void;
   onReset: () => void;
 }
@@ -33,7 +42,7 @@ interface SelectFieldProps {
   onChange: (value: string) => void;
 }
 
-/** Shared accessible dropdown field avoiding duplicated select markup across 6 filters. */
+/** Shared accessible dropdown field avoiding duplicated select markup across filters. */
 function SelectField({
   id,
   label,
@@ -71,21 +80,23 @@ function SelectField({
  * Cascading location, crop, optional variety/grade/date, and modal-price sort controls.
  * Minimum 44px touch targets ensure comfortable use on mobile screens.
  */
-export function FilterBar({ filters, selection, loading, onChange, onReset }: FilterBarProps) {
+export function FilterBar({ filters, selection, loading, lang, onChange, onReset }: FilterBarProps) {
   const sortValue = `${selection.sortBy}:${selection.sortOrder}`;
+  const t = TRANSLATIONS[lang].filters;
 
   return (
     <section
-      aria-label="Filter mandi prices"
+      aria-label={t.ariaLabel}
       className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
           id="filter-state"
-          label="State"
+          label={t.state}
           value={selection.state}
           options={filters?.states.length ? filters.states : ["Madhya Pradesh"]}
           disabled={loading && !filters}
+          formatOption={(opt) => formatStateLabel(opt, lang)}
           onChange={(state) =>
             onChange({ state, district: "", commodity: "", variety: "", grade: "", arrivalDate: "" })
           }
@@ -93,11 +104,12 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
 
         <SelectField
           id="filter-district"
-          label="District"
+          label={t.district}
           value={selection.district}
           options={filters?.districts ?? []}
-          allLabel="All Districts"
+          allLabel={t.allDistricts}
           disabled={loading && !filters}
+          formatOption={(opt) => formatDistrictLabel(opt, lang)}
           onChange={(district) =>
             onChange({ district, commodity: "", variety: "", grade: "", arrivalDate: "" })
           }
@@ -105,11 +117,12 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
 
         <SelectField
           id="filter-commodity"
-          label="Crop"
+          label={t.crop}
           value={selection.commodity}
           options={filters?.commodities ?? []}
-          allLabel="All Crops"
+          allLabel={t.allCrops}
           disabled={loading && !filters}
+          formatOption={(opt) => formatCropLabel(opt, lang)}
           onChange={(commodity) =>
             onChange({ commodity, variety: "", grade: "", arrivalDate: "" })
           }
@@ -117,34 +130,34 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
 
         <SelectField
           id="filter-variety"
-          label="Variety (Optional)"
+          label={t.variety}
           value={selection.variety}
           options={filters?.varieties ?? []}
-          allLabel="All Varieties"
+          allLabel={t.allVarieties}
           disabled={loading && !filters}
-          formatOption={formatVarietyLabel}
+          formatOption={(opt) => formatVarietyLabel(opt, lang)}
           onChange={(variety) => onChange({ variety })}
         />
 
         <SelectField
           id="filter-grade"
-          label="Grade (Optional)"
+          label={t.grade}
           value={selection.grade}
           options={filters?.grades ?? []}
-          allLabel="All Grades"
+          allLabel={t.allGrades}
           disabled={loading && !filters}
-          formatOption={formatGradeLabel}
+          formatOption={(opt) => formatGradeLabel(opt, lang)}
           onChange={(grade) => onChange({ grade })}
         />
 
         <SelectField
           id="filter-date"
-          label="Arrival Date"
+          label={t.arrivalDate}
           value={selection.arrivalDate}
           options={filters?.arrival_dates ?? []}
-          allLabel="Latest Available Date"
+          allLabel={t.latestDate}
           disabled={loading && !filters}
-          formatOption={formatArrivalDate}
+          formatOption={(opt) => formatArrivalDate(opt, lang)}
           onChange={(arrivalDate) => onChange({ arrivalDate })}
         />
 
@@ -153,7 +166,7 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
             htmlFor="filter-sort"
             className="text-xs font-semibold tracking-wide text-slate-700 uppercase"
           >
-            Sort By
+            {t.sortBy}
           </label>
           <select
             id="filter-sort"
@@ -164,10 +177,10 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
             }}
             className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-2xs transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
           >
-            <option value="modal_price:desc">Modal Price: Highest First</option>
-            <option value="modal_price:asc">Modal Price: Lowest First</option>
-            <option value="max_price:desc">Max Price: Highest First</option>
-            <option value="market:asc">Mandi Name: A to Z</option>
+            <option value="modal_price:desc">{t.sortModalDesc}</option>
+            <option value="modal_price:asc">{t.sortModalAsc}</option>
+            <option value="max_price:desc">{t.sortMaxDesc}</option>
+            <option value="market:asc">{t.sortMarketAsc}</option>
           </select>
         </div>
 
@@ -177,7 +190,7 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
             onClick={onReset}
             className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 active:bg-slate-200"
           >
-            Reset Filters
+            {t.reset}
           </button>
         </div>
       </div>

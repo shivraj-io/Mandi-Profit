@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { fetchFilters, fetchPrices } from "@/lib/api";
+import { TRANSLATIONS, type Language } from "@/lib/i18n";
 import type { FiltersResponse, PricesResponse, SortField, SortOrder } from "@/lib/types";
 import { EmptyState } from "./EmptyState";
 import { FilterBar, type FilterSelection } from "./FilterBar";
@@ -11,6 +12,7 @@ import { FreshnessBanner } from "./FreshnessBanner";
 import { PriceResults } from "./PriceResults";
 
 const DEFAULT_STATE = "Madhya Pradesh";
+const LANG_STORAGE_KEY = "mandiprofit_lang";
 
 const DEFAULT_SELECTION: FilterSelection = {
   state: DEFAULT_STATE,
@@ -24,20 +26,22 @@ const DEFAULT_SELECTION: FilterSelection = {
 };
 
 /**
- * Interactive MandiProfit dashboard.
+ * Interactive MandiProfit dashboard with top Hindi/English language toggle.
  *
  * Optimizations:
  * 1. Cancels superseded filter/price requests via `AbortController` so rapid mobile taps
  *    never overwrite newer results with slower older responses.
  * 2. Syncs filter state into URL query parameters (`router.replace`) so farmers can
  *    bookmark or share a specific mandi rate view directly.
- * 3. Pre-selects Ujjain, Madhya Pradesh (and its first available crop) on first visit
- *    when no query filters are supplied, matching the PRD's primary user journey.
+ * 3. Reads `localStorage` language preference inside `useEffect` (after hydration) so
+ *    Next.js server/client HTML matches cleanly without hydration mismatch warnings.
  */
 export function MandiDashboard() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  // Default to Hindi (`hi`) so farmers see the full page in Hindi immediately
+  const [lang, setLang] = useState<Language>("hi");
   const [selection, setSelection] = useState<FilterSelection>(() => ({
     state: searchParams.get("state") || DEFAULT_STATE,
     district: searchParams.get("district") ?? "",
@@ -54,6 +58,27 @@ export function MandiDashboard() {
   const [loadingFilters, setLoadingFilters] = useState<boolean>(true);
   const [loadingPrices, setLoadingPrices] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Restore saved language preference safely on client mount
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "en" || saved === "hi") {
+        setLang(saved);
+      }
+    } catch {
+      // Ignore storage errors in private/restricted browsers
+    }
+  }, []);
+
+  const handleLanguageChange = useCallback((nextLang: Language) => {
+    setLang(nextLang);
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   // Sync current filter state to URL without triggering a full page reload
   useEffect(() => {
@@ -90,7 +115,7 @@ export function MandiDashboard() {
       })
       .catch((err: unknown) => {
         if ((err as { name?: string })?.name === "AbortError") return;
-        setErrorMessage("Unable to load mandi filter options. Please check API connectivity.");
+        setErrorMessage(TRANSLATIONS[lang].errorFilters);
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -99,7 +124,7 @@ export function MandiDashboard() {
       });
 
     return () => controller.abort();
-  }, [selection.state, selection.district, selection.commodity]);
+  }, [selection.state, selection.district, selection.commodity, lang]);
 
   // Fetch matching mandi rates whenever any filter, sort, or page changes
   useEffect(() => {
@@ -127,7 +152,7 @@ export function MandiDashboard() {
       })
       .catch((err: unknown) => {
         if ((err as { name?: string })?.name === "AbortError") return;
-        setErrorMessage("Unable to load mandi rates right now. Please try again.");
+        setErrorMessage(TRANSLATIONS[lang].errorPrices);
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -136,7 +161,7 @@ export function MandiDashboard() {
       });
 
     return () => controller.abort();
-  }, [selection, page]);
+  }, [selection, page, lang]);
 
   const handleFilterChange = useCallback((patch: Partial<FilterSelection>) => {
     setPage(1);
@@ -153,6 +178,7 @@ export function MandiDashboard() {
     setSelection(DEFAULT_SELECTION);
   }, []);
 
+  const t = TRANSLATIONS[lang];
   const freshness = prices?.freshness ?? filters?.freshness ?? null;
   const resolvedDate = prices?.applied_filters.arrival_date ?? filters?.latest_arrival_date ?? null;
   const priceUnit = prices?.price_unit ?? "INR/quintal";
@@ -162,19 +188,47 @@ export function MandiDashboard() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
-      {/* Header */}
-      <header className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+      {/* Header + Top Language Toggle */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-xs font-bold tracking-widest text-emerald-800 uppercase">
-            MandiProfit · Rate Discovery
+            {t.brandTag}
           </p>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
-            Compare Daily Mandi Crop Rates
+            {t.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Select your state, district, and crop to compare reported mandi prices side by side. No
-            account needed.
-          </p>
+          <p className="mt-1 text-sm text-slate-600">{t.subtitle}</p>
+        </div>
+
+        <div
+          role="group"
+          aria-label={t.languageLabel}
+          className="inline-flex shrink-0 self-start rounded-xl border border-slate-200 bg-white p-1 shadow-2xs"
+        >
+          <button
+            type="button"
+            aria-pressed={lang === "hi"}
+            onClick={() => handleLanguageChange("hi")}
+            className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
+              lang === "hi"
+                ? "bg-emerald-700 text-white shadow-2xs"
+                : "text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            हिन्दी
+          </button>
+          <button
+            type="button"
+            aria-pressed={lang === "en"}
+            onClick={() => handleLanguageChange("en")}
+            className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
+              lang === "en"
+                ? "bg-emerald-700 text-white shadow-2xs"
+                : "text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            English
+          </button>
         </div>
       </header>
 
@@ -183,6 +237,7 @@ export function MandiDashboard() {
         freshness={freshness}
         resolvedDate={resolvedDate}
         priceUnit={priceUnit}
+        lang={lang}
       />
 
       {/* Cascading Filters & Sort */}
@@ -190,6 +245,7 @@ export function MandiDashboard() {
         filters={filters}
         selection={selection}
         loading={loadingFilters}
+        lang={lang}
         onChange={handleFilterChange}
         onReset={handleResetAll}
       />
@@ -209,7 +265,13 @@ export function MandiDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700">
           <p>
             {loadingPrices ? (
-              <span>Loading mandi rates...</span>
+              <span>{t.loadingRates}</span>
+            ) : lang === "hi" ? (
+              <span>
+                कुल <strong className="text-slate-950">{prices?.pagination.total_items ?? 0}</strong>{" "}
+                में से <strong className="text-slate-950">{prices?.items.length ?? 0}</strong> मंडी
+                भाव दिख रहे हैं
+              </span>
             ) : (
               <span>
                 Showing <strong className="text-slate-950">{prices?.items.length ?? 0}</strong> of{" "}
@@ -231,7 +293,7 @@ export function MandiDashboard() {
           </div>
         ) : prices && prices.items.length > 0 ? (
           <>
-            <PriceResults items={prices.items} />
+            <PriceResults items={prices.items} lang={lang} />
 
             {/* Pagination */}
             {prices.pagination.total_pages > 1 && (
@@ -245,10 +307,11 @@ export function MandiDashboard() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   className="min-h-[40px] rounded-lg border border-slate-300 px-3 font-semibold text-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Previous
+                  {t.paginationPrev}
                 </button>
                 <span className="font-medium text-slate-700">
-                  Page {prices.pagination.page} of {prices.pagination.total_pages}
+                  {t.paginationPage} {prices.pagination.page} {t.paginationOf}{" "}
+                  {prices.pagination.total_pages}
                 </span>
                 <button
                   type="button"
@@ -256,7 +319,7 @@ export function MandiDashboard() {
                   onClick={() => setPage((p) => p + 1)}
                   className="min-h-[40px] rounded-lg border border-slate-300 px-3 font-semibold text-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Next
+                  {t.paginationNext}
                 </button>
               </nav>
             )}
@@ -265,6 +328,7 @@ export function MandiDashboard() {
           !loadingPrices && (
             <EmptyState
               hasOptionalFilters={hasOptionalFilters}
+              lang={lang}
               onClearOptional={handleClearOptional}
               onResetAll={handleResetAll}
             />
@@ -274,13 +338,8 @@ export function MandiDashboard() {
 
       {/* PRD Required Disclaimer Footer */}
       <footer className="mt-auto border-t border-slate-200 pt-4 text-xs text-slate-600">
-        <p>
-          {prices?.disclaimer ??
-            "Modal prices are reported mandi rates, not guaranteed sale rates. Confirm official price units (expected INR/quintal) before publication."}
-        </p>
-        <p className="mt-1 text-slate-500">
-          Source: AGMARKNET / Data.gov.in · Scope: Rate discovery and comparison only.
-        </p>
+        <p>{lang === "en" && prices?.disclaimer ? prices.disclaimer : t.disclaimerFallback}</p>
+        <p className="mt-1 text-slate-500">{t.sourceFooter}</p>
       </footer>
     </main>
   );

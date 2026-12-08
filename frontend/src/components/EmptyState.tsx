@@ -1,7 +1,10 @@
 "use client";
 
+import { TRANSLATIONS, type Language } from "@/lib/i18n";
+
 interface EmptyStateProps {
   hasOptionalFilters: boolean;
+  lang: Language;
   onClearOptional: () => void;
   onResetAll: () => void;
 }
@@ -9,16 +12,16 @@ interface EmptyStateProps {
 /** Explains empty results clearly and provides single-tap recovery actions. */
 export function EmptyState({
   hasOptionalFilters,
+  lang,
   onClearOptional,
   onResetAll,
 }: EmptyStateProps) {
+  const t = TRANSLATIONS[lang].empty;
+
   return (
     <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-      <h2 className="text-base font-bold text-slate-900">No mandi rates matched this filter</h2>
-      <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-        Either no mandis reported this crop/variety/grade combination on the selected date, or data
-        for this region has not been synced yet.
-      </p>
+      <h2 className="text-base font-bold text-slate-900">{t.title}</h2>
+      <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">{t.description}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         {hasOptionalFilters && (
           <button
@@ -26,7 +29,7 @@ export function EmptyState({
             onClick={onClearOptional}
             className="min-h-[44px] rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
           >
-            Clear Variety, Grade &amp; Date
+            {t.clearOptional}
           </button>
         )}
         <button
@@ -34,7 +37,7 @@ export function EmptyState({
           onClick={onResetAll}
           className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
         >
-          Reset All Filters
+          {t.resetAll}
         </button>
       </div>
     </div>
