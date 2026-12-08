@@ -7,7 +7,7 @@ at startup, and prevents accidental secret leakage in debug prints or logs.
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -54,6 +54,18 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _ensure_psycopg_driver(cls, value: str) -> str:
+        """Auto-upgrade standard `postgres://` / `postgresql://` URIs to `postgresql+psycopg://`."""
+        if isinstance(value, str):
+            trimmed = value.strip()
+            if trimmed.startswith("postgres://"):
+                return "postgresql+psycopg://" + trimmed[len("postgres://") :]
+            if trimmed.startswith("postgresql://"):
+                return "postgresql+psycopg://" + trimmed[len("postgresql://") :]
+        return value
 
     @property
     def cors_origin_list(self) -> list[str]:
