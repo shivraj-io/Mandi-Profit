@@ -89,7 +89,8 @@ export function MandiDashboard() {
         setFilters(data);
         setErrorMessage(null);
 
-        // Apply PRD default focus (Madhya Pradesh -> Ujjain -> Soyabean) on clean first load
+        // On clean first visit, select the active state (Madhya Pradesh) while keeping
+        // District & Crop dynamic ("All") so users see rates across multiple MP mandis immediately.
         if (!initializedDefaultsRef.current) {
           initializedDefaultsRef.current = true;
           const isInitialEmpty =
@@ -97,20 +98,16 @@ export function MandiDashboard() {
           if (isInitialEmpty && data.states.length > 0) {
             const preferredState = data.states.includes("Madhya Pradesh")
               ? "Madhya Pradesh"
-              : data.states[0];
-            const preferredDistrict = data.districts.includes("Ujjain")
-              ? "Ujjain"
-              : data.districts[0] ?? "";
-            const preferredCrop = data.commodities.includes("Soyabean")
-              ? "Soyabean"
-              : data.commodities[0] ?? "";
+              : data.states.length === 1
+                ? data.states[0]
+                : "";
 
-            setSelection((prev) => ({
-              ...prev,
-              state: preferredState,
-              district: preferredDistrict,
-              commodity: preferredCrop,
-            }));
+            if (preferredState) {
+              setSelection((prev) => ({
+                ...prev,
+                state: preferredState,
+              }));
+            }
           }
         }
       })
@@ -176,8 +173,11 @@ export function MandiDashboard() {
 
   const handleResetAll = useCallback(() => {
     setPage(1);
-    setSelection(DEFAULT_SELECTION);
-  }, []);
+    setSelection({
+      ...DEFAULT_SELECTION,
+      state: filters?.states.length === 1 ? filters.states[0] : "",
+    });
+  }, [filters?.states]);
 
   const freshness = prices?.freshness ?? filters?.freshness ?? null;
   const resolvedDate = prices?.applied_filters.arrival_date ?? filters?.latest_arrival_date ?? null;
