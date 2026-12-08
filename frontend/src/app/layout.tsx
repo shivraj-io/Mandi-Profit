@@ -14,7 +14,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="hi">
-      <body className="min-h-screen antialiased selection:bg-[#d8e8d9] selection:text-[#143519]">
+      {/* suppressHydrationWarning prevents false hydration errors from browser extensions (e.g. ColorZilla adding cz-shortcut-listen) */}
+      <body
+        suppressHydrationWarning
+        className="min-h-screen antialiased selection:bg-[#d8e8d9] selection:text-[#143519]"
+      >
         {children}
       </body>
     </html>
