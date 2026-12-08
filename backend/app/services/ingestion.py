@@ -34,13 +34,23 @@ class IngestionError(RuntimeError):
     """Raised when an upstream fetch or persistence cycle fails."""
 
 
+_DEFAULT_HEADERS = {
+    # Data.gov.in gateway throttles/times out requests with default `python-httpx` User-Agent
+    "User-Agent": "Mozilla/5.0 (compatible; MandiProfit/1.0)",
+    "Accept": "application/json",
+}
+
+
 class DataGovClient:
     """Paginated HTTP client for Data.gov.in AGMARKNET daily price resources."""
 
     def __init__(self, settings: Settings, http_client: httpx.Client | None = None) -> None:
         self._settings = settings
         self._owns_client = http_client is None
-        self._client = http_client or httpx.Client(timeout=settings.ingest_timeout_seconds)
+        self._client = http_client or httpx.Client(
+            timeout=settings.ingest_timeout_seconds,
+            headers=_DEFAULT_HEADERS,
+        )
 
     def __enter__(self) -> "DataGovClient":
         return self
@@ -75,7 +85,7 @@ class DataGovClient:
 
         for attempt in range(1, max_attempts + 1):
             try:
-                response = self._client.get(url, params=params)
+                response = self._client.get(url, params=params, headers=_DEFAULT_HEADERS)
                 if response.status_code in _RETRYABLE_STATUS_CODES and attempt < max_attempts:
                     delay = min(2 ** (attempt - 1), 8)
                     logger.warning(
