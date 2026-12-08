@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MandiProfit — Mandi Crop Rate Comparison",
+  title: "MandiProfit — मंडी फसल भाव | Mandi Crop Rates",
   description:
-    "Compare the latest reported crop prices across mandis in Ujjain and Madhya Pradesh without signing in.",
+    "Compare daily reported mandi crop prices across Madhya Pradesh districts without signing in.",
 };
 
 export default function RootLayout({
@@ -13,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-950">
+    <html lang="hi">
+      <body className="min-h-screen antialiased selection:bg-[#d8e8d9] selection:text-[#143519]">
         {children}
       </body>
     </html>

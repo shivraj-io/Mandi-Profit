@@ -187,32 +187,51 @@ export function MandiDashboard() {
   );
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
-      {/* Header + Top Language Toggle */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-xs font-bold tracking-widest text-emerald-800 uppercase">
-            {t.brandTag}
-          </p>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
+    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-4 py-5 sm:gap-5 sm:px-6 sm:py-7">
+      {/* Grounded Masthead + Language Toggle */}
+      <header className="flex flex-col gap-3 border-b border-[#e2ddd0] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            {/* Simple 2-stroke wheat-stalk mark grounding the agri/mandi identity */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5 text-[#1e5631]"
+            >
+              <path d="M12 21V9" />
+              <path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5Z" />
+              <path d="M12 13c3 0 5-2 5-5-3 0-5 2-5 5Z" />
+              <path d="M12 9c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4Z" />
+              <path d="M12 9c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4Z" />
+            </svg>
+            <span className="text-sm font-bold tracking-tight text-[#1e5631]">
+              {lang === "hi" ? "मंडी प्रॉफिट" : "MandiProfit"}
+            </span>
+          </div>
+          <h1 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
             {t.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">{t.subtitle}</p>
+          <p className="text-xs text-stone-600 sm:text-sm">{t.subtitle}</p>
         </div>
 
         <div
           role="group"
           aria-label={t.languageLabel}
-          className="inline-flex shrink-0 self-start rounded-xl border border-slate-200 bg-white p-1 shadow-2xs"
+          className="inline-flex shrink-0 self-start rounded-lg border border-[#d6d0c4] bg-white p-0.5"
         >
           <button
             type="button"
             aria-pressed={lang === "hi"}
             onClick={() => handleLanguageChange("hi")}
-            className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
+            className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition sm:text-sm ${
               lang === "hi"
-                ? "bg-emerald-700 text-white shadow-2xs"
-                : "text-slate-700 hover:bg-slate-100"
+                ? "bg-[#1e5631] text-white"
+                : "text-stone-700 hover:bg-[#f4f1e8]"
             }`}
           >
             हिन्दी
@@ -221,10 +240,10 @@ export function MandiDashboard() {
             type="button"
             aria-pressed={lang === "en"}
             onClick={() => handleLanguageChange("en")}
-            className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
+            className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition sm:text-sm ${
               lang === "en"
-                ? "bg-emerald-700 text-white shadow-2xs"
-                : "text-slate-700 hover:bg-slate-100"
+                ? "bg-[#1e5631] text-white"
+                : "text-stone-700 hover:bg-[#f4f1e8]"
             }`}
           >
             English
@@ -254,7 +273,7 @@ export function MandiDashboard() {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+          className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
         >
           {errorMessage}
         </div>
@@ -262,20 +281,20 @@ export function MandiDashboard() {
 
       {/* Results Header + Live Region */}
       <section aria-live="polite" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 sm:text-sm">
           <p>
             {loadingPrices ? (
               <span>{t.loadingRates}</span>
             ) : lang === "hi" ? (
               <span>
-                कुल <strong className="text-slate-950">{prices?.pagination.total_items ?? 0}</strong>{" "}
-                में से <strong className="text-slate-950">{prices?.items.length ?? 0}</strong> मंडी
+                कुल <strong className="text-stone-900">{prices?.pagination.total_items ?? 0}</strong>{" "}
+                में से <strong className="text-stone-900">{prices?.items.length ?? 0}</strong> मंडी
                 भाव दिख रहे हैं
               </span>
             ) : (
               <span>
-                Showing <strong className="text-slate-950">{prices?.items.length ?? 0}</strong> of{" "}
-                <strong className="text-slate-950">{prices?.pagination.total_items ?? 0}</strong>{" "}
+                Showing <strong className="text-stone-900">{prices?.items.length ?? 0}</strong> of{" "}
+                <strong className="text-stone-900">{prices?.pagination.total_items ?? 0}</strong>{" "}
                 mandi records
               </span>
             )}
@@ -287,7 +306,7 @@ export function MandiDashboard() {
             {[1, 2, 3].map((skeleton) => (
               <div
                 key={skeleton}
-                className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white/70"
+                className="h-24 animate-pulse rounded-xl border border-[#e2ddd0] bg-white/80"
               />
             ))}
           </div>
@@ -299,17 +318,17 @@ export function MandiDashboard() {
             {prices.pagination.total_pages > 1 && (
               <nav
                 aria-label="Pagination"
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
+                className="flex items-center justify-between rounded-xl border border-[#e2ddd0] bg-white px-4 py-2.5 text-sm"
               >
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-[40px] rounded-lg border border-slate-300 px-3 font-semibold text-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-[40px] rounded-lg border border-[#d6d0c4] bg-[#faf8f2] px-3.5 font-semibold text-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t.paginationPrev}
                 </button>
-                <span className="font-medium text-slate-700">
+                <span className="font-medium text-stone-700">
                   {t.paginationPage} {prices.pagination.page} {t.paginationOf}{" "}
                   {prices.pagination.total_pages}
                 </span>
@@ -317,7 +336,7 @@ export function MandiDashboard() {
                   type="button"
                   disabled={page >= prices.pagination.total_pages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="min-h-[40px] rounded-lg border border-slate-300 px-3 font-semibold text-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-[40px] rounded-lg border border-[#d6d0c4] bg-[#faf8f2] px-3.5 font-semibold text-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t.paginationNext}
                 </button>
@@ -337,9 +356,9 @@ export function MandiDashboard() {
       </section>
 
       {/* PRD Required Disclaimer Footer */}
-      <footer className="mt-auto border-t border-slate-200 pt-4 text-xs text-slate-600">
+      <footer className="mt-auto border-t border-[#e2ddd0] pt-4 text-xs text-stone-600">
         <p>{lang === "en" && prices?.disclaimer ? prices.disclaimer : t.disclaimerFallback}</p>
-        <p className="mt-1 text-slate-500">{t.sourceFooter}</p>
+        <p className="mt-1 text-stone-500">{t.sourceFooter}</p>
       </footer>
     </main>
   );

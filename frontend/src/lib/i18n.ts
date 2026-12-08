@@ -61,6 +61,7 @@ export interface Translations {
     max: string;
     modal: string;
     modalCardLabel: string;
+    perQuintal: string;
     arrivalDate: string;
     verifyRangeBadge: string;
     checkBadge: string;
@@ -133,6 +134,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       max: "Max",
       modal: "Common Price",
       modalCardLabel: "Common Price",
+      perQuintal: "per quintal",
       arrivalDate: "Arrival Date",
       verifyRangeBadge: "Verify source range",
       checkBadge: "Check",
@@ -204,6 +206,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       max: "अधिकतम",
       modal: "मुख्य भाव",
       modalCardLabel: "मुख्य भाव",
+      perQuintal: "प्रति क्विंटल",
       arrivalDate: "तारीख",
       verifyRangeBadge: "स्रोत भाव जांचें",
       checkBadge: "जांचें",

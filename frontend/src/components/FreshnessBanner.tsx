@@ -12,8 +12,8 @@ interface FreshnessBannerProps {
 }
 
 /**
- * Displays data freshness, active comparison date, unit verification note,
- * and an unmistakable stale-data warning whenever upstream refresh lags or fails.
+ * Compact ledger status bar showing last sync, reporting date, unit,
+ * and a clear amber notice if cached rates are older than the freshness threshold.
  */
 export function FreshnessBanner({
   freshness,
@@ -22,38 +22,48 @@ export function FreshnessBanner({
   lang,
 }: FreshnessBannerProps) {
   const t = TRANSLATIONS[lang].freshness;
+  const isStale = Boolean(freshness?.is_stale);
 
   return (
-    <section aria-label={t.ariaLabel} className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm shadow-xs">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
-          <span>
-            <strong className="font-semibold text-slate-900">{t.lastSync}</strong>{" "}
-            {freshness
-              ? formatSyncTimestamp(freshness.last_successful_sync_at, lang, t.notSyncedYet)
-              : "..."}
+    <section aria-label={t.ariaLabel} className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-lg border border-[#e2ddd0] bg-white px-4 py-2.5 text-xs text-stone-700 sm:text-sm">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <span className="inline-flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${isStale ? "bg-amber-600" : "bg-[#236b2c]"}`}
+            />
+            <span className="text-stone-500">{t.lastSync}</span>{" "}
+            <strong className="font-medium text-stone-900">
+              {freshness
+                ? formatSyncTimestamp(freshness.last_successful_sync_at, lang, t.notSyncedYet)
+                : "..."}
+            </strong>
           </span>
+
           {resolvedDate && (
             <span>
-              <strong className="font-semibold text-slate-900">{t.reportingDate}</strong>{" "}
-              {formatArrivalDate(resolvedDate, lang)}
+              <span className="text-stone-500">{t.reportingDate}</span>{" "}
+              <strong className="font-medium text-stone-900">
+                {formatArrivalDate(resolvedDate, lang)}
+              </strong>
             </span>
           )}
         </div>
 
-        <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-200">
+        <span className="font-medium text-stone-600">
           {t.unitLabel.replace("{unit}", priceUnit)}
         </span>
       </div>
 
-      {freshness?.is_stale && (
+      {isStale && (
         <div
           role="alert"
-          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          className="rounded-lg border border-amber-300 bg-[#fdf6e7] px-4 py-2.5 text-sm text-amber-950"
         >
           <p className="font-semibold">{t.staleTitle}</p>
-          <p className="mt-0.5 text-amber-900">
-            {lang === "en" && freshness.stale_reason ? freshness.stale_reason : t.staleFallback}
+          <p className="mt-0.5 text-xs text-amber-900 sm:text-sm">
+            {lang === "en" && freshness?.stale_reason ? freshness.stale_reason : t.staleFallback}
           </p>
         </div>
       )}

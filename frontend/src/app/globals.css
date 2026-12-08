@@ -1,14 +1,24 @@
 @import "tailwindcss";
 
-/* High-contrast, sunlight-readable palette designed for outdoor mobile use */
+/*
+ * Natural, sunlight-readable palette inspired by unbleached cotton paper,
+ * krishi green, and dark soil ink — minimal and free of decorative gradients.
+ */
 :root {
-  --bg-page: #f6f8f5;
-  --text-primary: #142118;
+  --bg-page: #f7f5ee;
+  --text-primary: #1c1917;
 }
 
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    "Noto Sans Devanagari",
+    "Kohinoor Devanagari",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
 }

@@ -42,7 +42,7 @@ interface SelectFieldProps {
   onChange: (value: string) => void;
 }
 
-/** Shared accessible dropdown field avoiding duplicated select markup across filters. */
+/** Shared accessible dropdown field with clean earthy borders and 44px mobile touch height. */
 function SelectField({
   id,
   label,
@@ -54,8 +54,8 @@ function SelectField({
   onChange,
 }: SelectFieldProps) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide text-slate-700 uppercase">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-xs font-semibold text-stone-700">
         {label}
       </label>
       <select
@@ -63,7 +63,7 @@ function SelectField({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-2xs transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+        className="min-h-[44px] w-full rounded-lg border border-[#d6d0c4] bg-[#fcfbf8] px-3 py-2 text-sm font-medium text-stone-900 transition focus:border-[#1e5631] focus:bg-white focus:ring-2 focus:ring-[#1e5631]/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500"
       >
         {allLabel && <option value="">{allLabel}</option>}
         {options.map((opt) => (
@@ -77,8 +77,9 @@ function SelectField({
 }
 
 /**
- * Cascading location, crop, optional variety/grade/date, and modal-price sort controls.
- * Minimum 44px touch targets ensure comfortable use on mobile screens.
+ * Clean two-row filter layout:
+ * Row 1 prioritizes primary lookup controls (State, District, Crop, Sort).
+ * Row 2 holds optional refinements (Variety, Grade, Date, Reset).
  */
 export function FilterBar({ filters, selection, loading, lang, onChange, onReset }: FilterBarProps) {
   const sortValue = `${selection.sortBy}:${selection.sortOrder}`;
@@ -87,7 +88,7 @@ export function FilterBar({ filters, selection, loading, lang, onChange, onReset
   return (
     <section
       aria-label={t.ariaLabel}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+      className="rounded-xl border border-[#e2ddd0] bg-white p-4 sm:p-5"
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
@@ -128,6 +129,26 @@ export function FilterBar({ filters, selection, loading, lang, onChange, onReset
           }
         />
 
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="filter-sort" className="text-xs font-semibold text-stone-700">
+            {t.sortBy}
+          </label>
+          <select
+            id="filter-sort"
+            value={sortValue}
+            onChange={(e) => {
+              const [sortBy, sortOrder] = e.target.value.split(":") as [SortField, SortOrder];
+              onChange({ sortBy, sortOrder });
+            }}
+            className="min-h-[44px] w-full rounded-lg border border-[#d6d0c4] bg-[#fcfbf8] px-3 py-2 text-sm font-medium text-stone-900 transition focus:border-[#1e5631] focus:bg-white focus:ring-2 focus:ring-[#1e5631]/15 focus:outline-none"
+          >
+            <option value="modal_price:desc">{t.sortModalDesc}</option>
+            <option value="modal_price:asc">{t.sortModalAsc}</option>
+            <option value="max_price:desc">{t.sortMaxDesc}</option>
+            <option value="market:asc">{t.sortMarketAsc}</option>
+          </select>
+        </div>
+
         <SelectField
           id="filter-variety"
           label={t.variety}
@@ -161,34 +182,11 @@ export function FilterBar({ filters, selection, loading, lang, onChange, onReset
           onChange={(arrivalDate) => onChange({ arrivalDate })}
         />
 
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="filter-sort"
-            className="text-xs font-semibold tracking-wide text-slate-700 uppercase"
-          >
-            {t.sortBy}
-          </label>
-          <select
-            id="filter-sort"
-            value={sortValue}
-            onChange={(e) => {
-              const [sortBy, sortOrder] = e.target.value.split(":") as [SortField, SortOrder];
-              onChange({ sortBy, sortOrder });
-            }}
-            className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-2xs transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
-          >
-            <option value="modal_price:desc">{t.sortModalDesc}</option>
-            <option value="modal_price:asc">{t.sortModalAsc}</option>
-            <option value="max_price:desc">{t.sortMaxDesc}</option>
-            <option value="market:asc">{t.sortMarketAsc}</option>
-          </select>
-        </div>
-
         <div className="flex items-end">
           <button
             type="button"
             onClick={onReset}
-            className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 active:bg-slate-200"
+            className="min-h-[44px] w-full rounded-lg border border-[#d6d0c4] bg-[#f4f1e8] px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-[#eae5d7] active:bg-[#e1dbc9]"
           >
             {t.reset}
           </button>
