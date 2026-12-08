@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { fetchFilters, fetchPrices } from "@/lib/api";
 import { TRANSLATIONS, type Language } from "@/lib/i18n";
-import type { FiltersResponse, PricesResponse, SortField, SortOrder } from "@/lib/types";
+import type { FiltersResponse, PricesResponse } from "@/lib/types";
 import { EmptyState } from "./EmptyState";
 import { FilterBar, type FilterSelection } from "./FilterBar";
 import { FreshnessBanner } from "./FreshnessBanner";
@@ -26,32 +26,43 @@ const DEFAULT_SELECTION: FilterSelection = {
   sortOrder: "desc",
 };
 
-/**
- * Interactive MandiProfit dashboard with anchored mandi-green header,
- * 1-tap popular crop shortcuts, market snapshot strip, and Hindi/English toggle.
- */
-export function MandiDashboard() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+interface MandiDashboardProps {
+  initialSelection?: FilterSelection;
+  initialFilters?: FiltersResponse | null;
+  initialPrices?: PricesResponse | null;
+}
 
-  // Default to Hindi (`hi`) so farmers see the full page in Hindi immediately
+/**
+ * Interactive MandiProfit dashboard hydrated directly from Server Component data.
+ *
+ * Performance optimizations:
+ * 1. Consumes SSR `initialFilters` and `initialPrices` on first paint — zero client
+ *    request waterfall and zero layout shift (CLS) on initial load.
+ * 2. Cancels superseded filter/price requests via `AbortController` on rapid taps.
+ * 3. Keeps existing MarketSnapshot & PriceResults softly visible (`opacity-65`) during
+ *    refetch instead of unmounting them, preventing vertical layout jumps.
+ */
+export function MandiDashboard({
+  initialSelection = DEFAULT_SELECTION,
+  initialFilters = null,
+  initialPrices = null,
+}: MandiDashboardProps) {
+  const router = useRouter();
+
+  // Default to Hindi (`hi`) so SSR HTML and initial client render match cleanly
   const [lang, setLang] = useState<Language>("hi");
-  const [selection, setSelection] = useState<FilterSelection>(() => ({
-    state: searchParams.get("state") || DEFAULT_STATE,
-    district: searchParams.get("district") ?? "",
-    commodity: searchParams.get("commodity") ?? "",
-    variety: searchParams.get("variety") ?? "",
-    grade: searchParams.get("grade") ?? "",
-    arrivalDate: searchParams.get("arrival_date") ?? "",
-    sortBy: (searchParams.get("sort_by") as SortField) || "modal_price",
-    sortOrder: (searchParams.get("sort_order") as SortOrder) || "desc",
-  }));
+  const [selection, setSelection] = useState<FilterSelection>(initialSelection);
   const [page, setPage] = useState<number>(1);
-  const [filters, setFilters] = useState<FiltersResponse | null>(null);
-  const [prices, setPrices] = useState<PricesResponse | null>(null);
-  const [loadingFilters, setLoadingFilters] = useState<boolean>(true);
-  const [loadingPrices, setLoadingPrices] = useState<boolean>(true);
+  const [filters, setFilters] = useState<FiltersResponse | null>(initialFilters);
+  const [prices, setPrices] = useState<PricesResponse | null>(initialPrices);
+  const [loadingFilters, setLoadingFilters] = useState<boolean>(!initialFilters);
+  const [loadingPrices, setLoadingPrices] = useState<boolean>(!initialPrices);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Skip redundant initial mount fetches when SSR already provided valid payloads
+  const skipInitialFiltersRef = useRef<boolean>(Boolean(initialFilters));
+  const skipInitialPricesRef = useRef<boolean>(Boolean(initialPrices));
+  const skipInitialUrlSyncRef = useRef<boolean>(true);
 
   // Restore saved language preference safely on client mount
   useEffect(() => {
@@ -74,8 +85,12 @@ export function MandiDashboard() {
     }
   }, []);
 
-  // Sync current filter state to URL without triggering a full page reload
+  // Sync filter changes to URL without triggering an unnecessary replace on initial mount
   useEffect(() => {
+    if (skipInitialUrlSyncRef.current) {
+      skipInitialUrlSyncRef.current = false;
+      return;
+    }
     const params = new URLSearchParams();
     if (selection.state && selection.state !== DEFAULT_STATE) params.set("state", selection.state);
     if (selection.district) params.set("district", selection.district);
@@ -92,6 +107,11 @@ export function MandiDashboard() {
 
   // Fetch cascading filter dropdown options whenever state, district, or crop changes
   useEffect(() => {
+    if (skipInitialFiltersRef.current) {
+      skipInitialFiltersRef.current = false;
+      return;
+    }
+
     const controller = new AbortController();
     setLoadingFilters(true);
 
@@ -122,6 +142,11 @@ export function MandiDashboard() {
 
   // Fetch matching mandi rates whenever any filter, sort, or page changes
   useEffect(() => {
+    if (skipInitialPricesRef.current) {
+      skipInitialPricesRef.current = false;
+      return;
+    }
+
     const controller = new AbortController();
     setLoadingPrices(true);
 
@@ -282,8 +307,13 @@ export function MandiDashboard() {
         )}
 
         {/* Market Snapshot + Rate Comparison */}
-        <section aria-live="polite" className="space-y-4">
-          {!loadingPrices && prices && prices.items.length > 0 && (
+        <section
+          aria-live="polite"
+          className={`space-y-4 transition-opacity duration-150 ${
+            loadingPrices && prices ? "opacity-65" : "opacity-100"
+          }`}
+        >
+          {prices && prices.items.length > 0 && (
             <MarketSnapshot
               items={prices.items}
               totalItems={prices.pagination.total_items}

@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -46,6 +46,7 @@ def health_check(
 
 @router.get("/filters", response_model=FiltersResponse)
 def list_filters(
+    response: Response,
     state: str | None = Query(default=None, max_length=120),
     district: str | None = Query(default=None, max_length=120),
     commodity: str | None = Query(default=None, max_length=160),
@@ -53,6 +54,7 @@ def list_filters(
     settings: Settings = Depends(get_settings),
 ) -> FiltersResponse:
     """Return available states, districts, commodities, varieties, grades, and dates."""
+    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
     return get_filters_payload(
         db,
         settings,
@@ -64,6 +66,7 @@ def list_filters(
 
 @router.get("/prices", response_model=PricesResponse)
 def list_prices(
+    response: Response,
     state: str | None = Query(default=None, max_length=120),
     district: str | None = Query(default=None, max_length=120),
     commodity: str | None = Query(default=None, max_length=160),
@@ -78,6 +81,7 @@ def list_prices(
     settings: Settings = Depends(get_settings),
 ) -> PricesResponse:
     """Return filtered, sorted, paginated mandi rates and freshness metadata."""
+    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
     return get_prices_payload(
         db,
         settings,

@@ -1,5 +1,7 @@
 "use client";
 
+import { memo, useMemo } from "react";
+
 import {
   formatArrivalDate,
   formatCropLabel,
@@ -106,12 +108,15 @@ function SelectField({
  * Structured two-tier search panel with 1-tap popular crop shortcuts
  * for instant rate lookup without hunting through long dropdowns.
  */
-export function FilterBar({ filters, selection, loading, lang, onChange, onReset }: FilterBarProps) {
+export const FilterBar = memo(function FilterBar({ filters, selection, loading, lang, onChange, onReset }: FilterBarProps) {
   const sortValue = `${selection.sortBy}:${selection.sortOrder}`;
   const t = TRANSLATIONS[lang].filters;
 
   const availableCrops = filters?.commodities ?? [];
-  const quickCrops = PRIORITY_CROPS.filter((crop) => availableCrops.includes(crop)).slice(0, 6);
+  const quickCrops = useMemo(
+    () => PRIORITY_CROPS.filter((crop) => availableCrops.includes(crop)).slice(0, 6),
+    [availableCrops],
+  );
 
   return (
     <section
@@ -281,4 +286,4 @@ export function FilterBar({ filters, selection, loading, lang, onChange, onReset
       </div>
     </section>
   );
-}
+});

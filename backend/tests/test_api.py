@@ -3,6 +3,7 @@
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
+from fastapi import Response
 from sqlalchemy.orm import Session
 
 from app.api.v1.routes import health_check, list_filters, list_prices
@@ -168,6 +169,7 @@ def test_health_and_filters_cascading(db_session: Session, test_settings: Settin
     assert health.freshness.is_stale is False
 
     filters = list_filters(
+        response=Response(),
         state="Madhya Pradesh",
         district="Ujjain",
         commodity="Wheat",
@@ -190,6 +192,7 @@ def test_prices_default_latest_date_and_modal_sorting(
 
     # Default sort is modal_price desc on the latest matching date (2026-12-08)
     data = list_prices(
+        response=Response(),
         state="Madhya Pradesh",
         district="Ujjain",
         commodity="Soyabean",
@@ -211,6 +214,7 @@ def test_prices_default_latest_date_and_modal_sorting(
 
     # Verify ascending sort + pagination
     asc_data = list_prices(
+        response=Response(),
         state="Madhya Pradesh",
         district="Ujjain",
         commodity="Soyabean",
@@ -235,6 +239,7 @@ def test_prices_marks_stale_on_old_or_failed_sync(
     _seed_test_data(db_session, sync_age_hours=30, latest_status="failed")
 
     data = list_prices(
+        response=Response(),
         state=None,
         district=None,
         commodity="Soyabean",

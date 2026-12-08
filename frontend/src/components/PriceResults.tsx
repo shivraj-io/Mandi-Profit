@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import {
   formatArrivalDate,
   formatCropLabel,
@@ -50,7 +52,7 @@ function PriceRangeTrack({ min, modal, max }: { min: string; modal: string; max:
  * - Mobile (`< md`): structured cards with clear price hierarchy + visual day-range bar.
  * - Desktop (`md+`): high-clarity register table with subtle top-rate emphasis.
  */
-export function PriceResults({ items, lang, highlightTopRate = false }: PriceResultsProps) {
+export const PriceResults = memo(function PriceResults({ items, lang, highlightTopRate = false }: PriceResultsProps) {
   const t = TRANSLATIONS[lang].results;
 
   return (
@@ -251,4 +253,4 @@ export function PriceResults({ items, lang, highlightTopRate = false }: PriceRes
       </div>
     </div>
   );
-}
+});

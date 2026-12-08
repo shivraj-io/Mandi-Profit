@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 
 import { formatCropLabel, formatInrPrice, formatMarketLabel } from "@/lib/format";
 import { TRANSLATIONS, type Language } from "@/lib/i18n";
@@ -16,7 +16,7 @@ interface MarketSnapshotProps {
  * Compact 3-card overview summarizing the current comparison slice
  * (highest common rate, lowest common rate, and listed count) without extra API calls.
  */
-export function MarketSnapshot({ items, totalItems, lang }: MarketSnapshotProps) {
+export const MarketSnapshot = memo(function MarketSnapshot({ items, totalItems, lang }: MarketSnapshotProps) {
   const t = TRANSLATIONS[lang].snapshot;
 
   const summary = useMemo(() => {
@@ -69,4 +69,4 @@ export function MarketSnapshot({ items, totalItems, lang }: MarketSnapshotProps)
       </div>
     </section>
   );
-}
+});

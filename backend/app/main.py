@@ -2,6 +2,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.api.v1.routes import router as v1_router
 from app.core.config import get_settings
@@ -18,6 +19,9 @@ def create_app() -> FastAPI:
         version="0.1.0",
         description="Read-only mandi crop price discovery and comparison API.",
     )
+
+    # Compress JSON payloads >= 500 bytes to cut mobile bandwidth & latency
+    app.add_middleware(GZipMiddleware, minimum_size=500)
 
     app.add_middleware(
         CORSMiddleware,

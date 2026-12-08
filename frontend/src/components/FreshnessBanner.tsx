@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { formatArrivalDate, formatSyncTimestamp } from "@/lib/format";
 import { TRANSLATIONS, type Language } from "@/lib/i18n";
 import type { FreshnessInfo } from "@/lib/types";
@@ -15,7 +17,7 @@ interface FreshnessBannerProps {
  * Compact ledger status bar showing last sync, reporting date, unit,
  * and a clear amber notice if cached rates are older than the freshness threshold.
  */
-export function FreshnessBanner({
+export const FreshnessBanner = memo(function FreshnessBanner({
   freshness,
   resolvedDate,
   priceUnit,
@@ -69,4 +71,4 @@ export function FreshnessBanner({
       )}
     </section>
   );
-}
+});
