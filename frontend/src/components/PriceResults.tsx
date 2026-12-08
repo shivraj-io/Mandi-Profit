@@ -1,6 +1,11 @@
 "use client";
 
-import { formatArrivalDate, formatInrPrice } from "@/lib/format";
+import {
+  formatArrivalDate,
+  formatGradeLabel,
+  formatInrPrice,
+  formatVarietyLabel,
+} from "@/lib/format";
 import type { MandiPriceItem } from "@/lib/types";
 
 interface PriceResultsProps {
@@ -31,7 +36,7 @@ export function PriceResults({ items }: PriceResultsProps) {
               </div>
               <div className="text-right">
                 <span className="block text-[11px] font-semibold tracking-wide text-emerald-800 uppercase">
-                  Modal Rate
+                  Modal Price
                 </span>
                 <span className="text-xl font-extrabold text-emerald-900 tabular-nums">
                   {formatInrPrice(row.modal_price)}
@@ -44,11 +49,11 @@ export function PriceResults({ items }: PriceResultsProps) {
                 {row.commodity}
               </span>
               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
-                Variety: {row.variety}
+                Variety: {formatVarietyLabel(row.variety)}
                 {row.raw_variety !== row.variety ? ` (${row.raw_variety})` : ""}
               </span>
               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
-                Grade: {row.grade}
+                Grade: {formatGradeLabel(row.grade)}
               </span>
               {row.is_price_inconsistent && (
                 <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
@@ -71,7 +76,7 @@ export function PriceResults({ items }: PriceResultsProps) {
                 </dd>
               </div>
               <div className="text-right">
-                <dt className="text-slate-500">Arrival</dt>
+                <dt className="text-slate-500">Arrival Date</dt>
                 <dd className="font-semibold text-slate-900">
                   {formatArrivalDate(row.arrival_date)}
                 </dd>
@@ -123,12 +128,12 @@ export function PriceResults({ items }: PriceResultsProps) {
                 </td>
                 <td className="px-4 py-3.5 font-medium text-slate-800">{row.commodity}</td>
                 <td className="px-4 py-3.5 text-slate-700">
-                  {row.variety}
+                  {formatVarietyLabel(row.variety)}
                   {row.raw_variety !== row.variety && (
                     <span className="ml-1 text-xs text-slate-400">({row.raw_variety})</span>
                   )}
                 </td>
-                <td className="px-4 py-3.5 text-slate-700">{row.grade}</td>
+                <td className="px-4 py-3.5 text-slate-700">{formatGradeLabel(row.grade)}</td>
                 <td className="px-4 py-3.5 text-right font-medium text-slate-800 tabular-nums">
                   {formatInrPrice(row.min_price)}
                 </td>

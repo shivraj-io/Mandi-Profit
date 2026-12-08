@@ -54,3 +54,27 @@ export function formatSyncTimestamp(isoTimestamp: string | null): string {
   }
   return `${SYNC_TIME_FORMATTER.format(parsed)} IST`;
 }
+
+const GRADE_DISPLAY_LABELS: Record<string, string> = {
+  faq: "Standard",
+  "non-faq": "Mixed",
+  local: "Local",
+  unspecified: "Not Specified",
+};
+
+const VARIETY_DISPLAY_LABELS: Record<string, string> = {
+  other: "Other (General)",
+  unspecified: "Not Specified",
+};
+
+/** Translate technical AGMARKNET grade codes into plain farmer-friendly labels. */
+export function formatGradeLabel(rawGrade: string): string {
+  const key = rawGrade.trim().toLowerCase();
+  return GRADE_DISPLAY_LABELS[key] ?? rawGrade;
+}
+
+/** Clarify generic AGMARKNET variety placeholders without changing filter query values. */
+export function formatVarietyLabel(rawVariety: string): string {
+  const key = rawVariety.trim().toLowerCase();
+  return VARIETY_DISPLAY_LABELS[key] ?? rawVariety;
+}

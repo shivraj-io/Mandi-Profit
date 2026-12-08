@@ -1,6 +1,6 @@
 "use client";
 
-import { formatArrivalDate } from "@/lib/format";
+import { formatArrivalDate, formatGradeLabel, formatVarietyLabel } from "@/lib/format";
 import type { FiltersResponse, SortField, SortOrder } from "@/lib/types";
 
 export interface FilterSelection {
@@ -27,7 +27,7 @@ interface SelectFieldProps {
   label: string;
   value: string;
   options: string[];
-  allLabel: string;
+  allLabel?: string;
   disabled?: boolean;
   formatOption?: (opt: string) => string;
   onChange: (value: string) => void;
@@ -56,7 +56,7 @@ function SelectField({
         onChange={(e) => onChange(e.target.value)}
         className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-2xs transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
       >
-        <option value="">{allLabel}</option>
+        {allLabel && <option value="">{allLabel}</option>}
         {options.map((opt) => (
           <option key={opt} value={opt}>
             {formatOption ? formatOption(opt) : opt}
@@ -84,8 +84,7 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
           id="filter-state"
           label="State"
           value={selection.state}
-          options={filters?.states ?? []}
-          allLabel="All States"
+          options={filters?.states.length ? filters.states : ["Madhya Pradesh"]}
           disabled={loading && !filters}
           onChange={(state) =>
             onChange({ state, district: "", commodity: "", variety: "", grade: "", arrivalDate: "" })
@@ -123,6 +122,7 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
           options={filters?.varieties ?? []}
           allLabel="All Varieties"
           disabled={loading && !filters}
+          formatOption={formatVarietyLabel}
           onChange={(variety) => onChange({ variety })}
         />
 
@@ -133,6 +133,7 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
           options={filters?.grades ?? []}
           allLabel="All Grades"
           disabled={loading && !filters}
+          formatOption={formatGradeLabel}
           onChange={(grade) => onChange({ grade })}
         />
 
@@ -163,9 +164,9 @@ export function FilterBar({ filters, selection, loading, onChange, onReset }: Fi
             }}
             className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-2xs transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
           >
-            <option value="modal_price:desc">Modal Price: High to Low</option>
-            <option value="modal_price:asc">Modal Price: Low to High</option>
-            <option value="max_price:desc">Max Price: High to Low</option>
+            <option value="modal_price:desc">Modal Price: Highest First</option>
+            <option value="modal_price:asc">Modal Price: Lowest First</option>
+            <option value="max_price:desc">Max Price: Highest First</option>
             <option value="market:asc">Mandi Name: A to Z</option>
           </select>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { fetchFilters, fetchPrices } from "@/lib/api";
@@ -10,8 +10,10 @@ import { FilterBar, type FilterSelection } from "./FilterBar";
 import { FreshnessBanner } from "./FreshnessBanner";
 import { PriceResults } from "./PriceResults";
 
+const DEFAULT_STATE = "Madhya Pradesh";
+
 const DEFAULT_SELECTION: FilterSelection = {
-  state: "",
+  state: DEFAULT_STATE,
   district: "",
   commodity: "",
   variety: "",
@@ -37,7 +39,7 @@ export function MandiDashboard() {
   const searchParams = useSearchParams();
 
   const [selection, setSelection] = useState<FilterSelection>(() => ({
-    state: searchParams.get("state") ?? "",
+    state: searchParams.get("state") || DEFAULT_STATE,
     district: searchParams.get("district") ?? "",
     commodity: searchParams.get("commodity") ?? "",
     variety: searchParams.get("variety") ?? "",
@@ -53,13 +55,10 @@ export function MandiDashboard() {
   const [loadingPrices, setLoadingPrices] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Ensures default Ujjain/MP pre-selection runs at most once on initial empty visit
-  const initializedDefaultsRef = useRef<boolean>(false);
-
   // Sync current filter state to URL without triggering a full page reload
   useEffect(() => {
     const params = new URLSearchParams();
-    if (selection.state) params.set("state", selection.state);
+    if (selection.state && selection.state !== DEFAULT_STATE) params.set("state", selection.state);
     if (selection.district) params.set("district", selection.district);
     if (selection.commodity) params.set("commodity", selection.commodity);
     if (selection.variety) params.set("variety", selection.variety);
@@ -88,28 +87,6 @@ export function MandiDashboard() {
       .then((data) => {
         setFilters(data);
         setErrorMessage(null);
-
-        // On clean first visit, select the active state (Madhya Pradesh) while keeping
-        // District & Crop dynamic ("All") so users see rates across multiple MP mandis immediately.
-        if (!initializedDefaultsRef.current) {
-          initializedDefaultsRef.current = true;
-          const isInitialEmpty =
-            !selection.state && !selection.district && !selection.commodity;
-          if (isInitialEmpty && data.states.length > 0) {
-            const preferredState = data.states.includes("Madhya Pradesh")
-              ? "Madhya Pradesh"
-              : data.states.length === 1
-                ? data.states[0]
-                : "";
-
-            if (preferredState) {
-              setSelection((prev) => ({
-                ...prev,
-                state: preferredState,
-              }));
-            }
-          }
-        }
       })
       .catch((err: unknown) => {
         if ((err as { name?: string })?.name === "AbortError") return;
@@ -173,11 +150,8 @@ export function MandiDashboard() {
 
   const handleResetAll = useCallback(() => {
     setPage(1);
-    setSelection({
-      ...DEFAULT_SELECTION,
-      state: filters?.states.length === 1 ? filters.states[0] : "",
-    });
-  }, [filters?.states]);
+    setSelection(DEFAULT_SELECTION);
+  }, []);
 
   const freshness = prices?.freshness ?? filters?.freshness ?? null;
   const resolvedDate = prices?.applied_filters.arrival_date ?? filters?.latest_arrival_date ?? null;
