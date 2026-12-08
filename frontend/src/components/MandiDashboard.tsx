@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 import { fetchFilters, fetchPrices } from "@/lib/api";
@@ -214,29 +213,28 @@ export function MandiDashboard({
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden">
-      {/* Grounded Full-Width Krishi Masthead */}
-      <header className="border-b border-[#0f2c18] bg-[#163d22] text-white">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-3">
-              <MandiLogo className="h-12 w-12" />
-              <div>
-                <span className="block text-base font-bold leading-tight tracking-tight text-[#e8b44c]">
-                  {lang === "hi" ? "मंडी प्रॉफिट" : "MandiProfit"}
-                </span>
-                <span className="block text-[11px] font-medium text-emerald-100/75">
+      {/* Grounded Masthead on Crisp White Surface for Transparent Logo Contrast */}
+      <header className="border-t-[3px] border-b border-t-[#1e5631] border-b-[#dfd9cb] bg-white text-stone-900">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+          <div className="flex items-center gap-3.5">
+            <MandiLogo className="h-12 w-auto sm:h-14" />
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold tracking-wide text-[#1e5631] uppercase">
                   {lang === "hi" ? "मध्य प्रदेश मंडी भाव" : "Madhya Pradesh Mandi Rates"}
                 </span>
               </div>
+              <h1 className="text-lg font-bold tracking-tight text-stone-900 sm:text-2xl">
+                {t.title}
+              </h1>
+              <p className="max-w-2xl text-xs text-stone-600 sm:text-sm">{t.subtitle}</p>
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{t.title}</h1>
-            <p className="max-w-2xl text-xs text-emerald-100/85 sm:text-sm">{t.subtitle}</p>
           </div>
 
           <div
             role="group"
             aria-label={t.languageLabel}
-            className="inline-flex shrink-0 self-start rounded-xl border border-white/15 bg-black/20 p-1 sm:self-center"
+            className="inline-flex shrink-0 self-start rounded-xl border border-[#d6d0c4] bg-[#f7f5ee] p-1 sm:self-center"
           >
             <button
               type="button"
@@ -244,8 +242,8 @@ export function MandiDashboard({
               onClick={() => handleLanguageChange("hi")}
               className={`min-h-[36px] rounded-lg px-3.5 py-1 text-xs font-semibold transition sm:text-sm ${
                 lang === "hi"
-                  ? "bg-white text-[#163d22] shadow-2xs"
-                  : "text-emerald-100 hover:bg-white/10"
+                  ? "bg-[#1e5631] text-white shadow-2xs"
+                  : "text-stone-700 hover:bg-[#ebe6d8]"
               }`}
             >
               हिन्दी
@@ -256,8 +254,8 @@ export function MandiDashboard({
               onClick={() => handleLanguageChange("en")}
               className={`min-h-[36px] rounded-lg px-3.5 py-1 text-xs font-semibold transition sm:text-sm ${
                 lang === "en"
-                  ? "bg-white text-[#163d22] shadow-2xs"
-                  : "text-emerald-100 hover:bg-white/10"
+                  ? "bg-[#1e5631] text-white shadow-2xs"
+                  : "text-stone-700 hover:bg-[#ebe6d8]"
               }`}
             >
               English
