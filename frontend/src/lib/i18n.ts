@@ -23,6 +23,12 @@ export interface Translations {
   paginationOf: string;
   disclaimerFallback: string;
   sourceFooter: string;
+  snapshot: {
+    highestCommon: string;
+    lowestCommon: string;
+    listedCount: string;
+    marketsUnit: string;
+  };
   freshness: {
     ariaLabel: string;
     lastSync: string;
@@ -34,6 +40,8 @@ export interface Translations {
   };
   filters: {
     ariaLabel: string;
+    sectionTitle: string;
+    quickCrops: string;
     state: string;
     district: string;
     allDistricts: string;
@@ -62,6 +70,8 @@ export interface Translations {
     modal: string;
     modalCardLabel: string;
     perQuintal: string;
+    topRateTag: string;
+    priceSpread: string;
     arrivalDate: string;
     verifyRangeBadge: string;
     checkBadge: string;
@@ -95,6 +105,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     disclaimerFallback:
       "Modal prices are reported mandi rates, not guaranteed sale rates. Confirm official price units (expected INR/quintal) before publication.",
     sourceFooter: "Source: AGMARKNET / Data.gov.in · Scope: Rate discovery and comparison only.",
+    snapshot: {
+      highestCommon: "Highest Common Price",
+      lowestCommon: "Lowest Common Price",
+      listedCount: "Results on This Page",
+      marketsUnit: "mandi entries",
+    },
     freshness: {
       ariaLabel: "Data freshness status",
       lastSync: "Last sync:",
@@ -107,6 +123,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     filters: {
       ariaLabel: "Filter mandi prices",
+      sectionTitle: "Find & Compare Rates",
+      quickCrops: "Popular Crops",
       state: "State",
       district: "District",
       allDistricts: "All Districts",
@@ -135,6 +153,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       modal: "Common Price",
       modalCardLabel: "Common Price",
       perQuintal: "per quintal",
+      topRateTag: "Highest",
+      priceSpread: "Day's Range",
       arrivalDate: "Arrival Date",
       verifyRangeBadge: "Verify source range",
       checkBadge: "Check",
@@ -167,6 +187,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     disclaimerFallback:
       "मुख्य भाव मंडी में दर्ज सामान्य दरें हैं, ये बिक्री की पक्की गारंटी नहीं हैं। कृपया भाव की इकाई (INR/क्विंटल) की पुष्टि अवश्य करें।",
     sourceFooter: "स्रोत: AGMARKNET / Data.gov.in · केवल मंडी भाव देखने और तुलना के लिए।",
+    snapshot: {
+      highestCommon: "सबसे ज़्यादा मुख्य भाव",
+      lowestCommon: "सबसे कम मुख्य भाव",
+      listedCount: "इस पेज पर मंडी भाव",
+      marketsUnit: "मंडी प्रविष्टियाँ",
+    },
     freshness: {
       ariaLabel: "डेटा अपडेट की स्थिति",
       lastSync: "अंतिम अपडेट:",
@@ -179,6 +205,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     filters: {
       ariaLabel: "मंडी भाव फ़िल्टर करें",
+      sectionTitle: "मंडी और फसल चुनें",
+      quickCrops: "प्रमुख फसलें",
       state: "राज्य",
       district: "जिला",
       allDistricts: "सभी जिले",
@@ -207,6 +235,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       modal: "मुख्य भाव",
       modalCardLabel: "मुख्य भाव",
       perQuintal: "प्रति क्विंटल",
+      topRateTag: "शीर्ष भाव",
+      priceSpread: "आज का दायरा",
       arrivalDate: "तारीख",
       verifyRangeBadge: "स्रोत भाव जांचें",
       checkBadge: "जांचें",

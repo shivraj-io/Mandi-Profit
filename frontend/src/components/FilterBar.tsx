@@ -31,6 +31,18 @@ interface FilterBarProps {
   onReset: () => void;
 }
 
+// Major MP crops surfaced as 1-tap shortcuts when present in the active district/state
+const PRIORITY_CROPS = [
+  "Soyabean",
+  "Wheat",
+  "Bengal Gram(Gram)(Whole)",
+  "Garlic",
+  "Onion",
+  "Maize",
+  "Mustard",
+  "Potato",
+];
+
 interface SelectFieldProps {
   id: string;
   label: string;
@@ -42,7 +54,7 @@ interface SelectFieldProps {
   onChange: (value: string) => void;
 }
 
-/** Shared accessible dropdown field with clean earthy borders and 44px mobile touch height. */
+/** Custom-styled native select with consistent chevron icon and accessible 44px touch target. */
 function SelectField({
   id,
   label,
@@ -54,42 +66,110 @@ function SelectField({
   onChange,
 }: SelectFieldProps) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-xs font-semibold text-stone-700">
         {label}
       </label>
-      <select
-        id={id}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-        className="min-h-[44px] w-full rounded-lg border border-[#d6d0c4] bg-[#fcfbf8] px-3 py-2 text-sm font-medium text-stone-900 transition focus:border-[#1e5631] focus:bg-white focus:ring-2 focus:ring-[#1e5631]/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500"
-      >
-        {allLabel && <option value="">{allLabel}</option>}
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {formatOption ? formatOption(opt) : opt}
-          </option>
-        ))}
-      </select>
+      <div className="relative min-w-0">
+        <select
+          id={id}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          className="min-h-[44px] w-full appearance-none truncate rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] py-2 pr-9 pl-3.5 text-sm font-medium text-stone-900 shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition hover:border-[#b9b1a1] focus:border-[#1e5631] focus:bg-white focus:ring-2 focus:ring-[#1e5631]/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500"
+        >
+          {allLabel && <option value="">{allLabel}</option>}
+          {options.map((opt) => (
+            <option key={opt} value={opt}>
+              {formatOption ? formatOption(opt) : opt}
+            </option>
+          ))}
+        </select>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-stone-500"
+        >
+          <path
+            fillRule="evenodd"
+            d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z"
+            clipRule="evenodd"
+          />
+        </svg>
+      </div>
     </div>
   );
 }
 
 /**
- * Clean two-row filter layout:
- * Row 1 prioritizes primary lookup controls (State, District, Crop, Sort).
- * Row 2 holds optional refinements (Variety, Grade, Date, Reset).
+ * Structured two-tier search panel with 1-tap popular crop shortcuts
+ * for instant rate lookup without hunting through long dropdowns.
  */
 export function FilterBar({ filters, selection, loading, lang, onChange, onReset }: FilterBarProps) {
   const sortValue = `${selection.sortBy}:${selection.sortOrder}`;
   const t = TRANSLATIONS[lang].filters;
 
+  const availableCrops = filters?.commodities ?? [];
+  const quickCrops = PRIORITY_CROPS.filter((crop) => availableCrops.includes(crop)).slice(0, 6);
+
   return (
     <section
       aria-label={t.ariaLabel}
-      className="rounded-xl border border-[#e2ddd0] bg-white p-4 sm:p-5"
+      className="rounded-2xl border border-[#dfd9cb] bg-white p-4 shadow-[0_2px_8px_rgba(28,25,23,0.05)] sm:p-5"
     >
+      {/* Card Header + Reset */}
+      <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-[#efeae0] pb-3">
+        <h2 className="text-sm font-bold text-stone-900 sm:text-base">{t.sectionTitle}</h2>
+        <button
+          type="button"
+          onClick={onReset}
+          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1e5631] transition hover:bg-[#eef5ee] active:bg-[#dfece0]"
+        >
+          {t.reset}
+        </button>
+      </div>
+
+      {/* 1-Tap Popular Crop Shortcuts — wraps cleanly without horizontal scrollbars */}
+      {quickCrops.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-stone-500">{t.quickCrops}:</span>
+          <button
+            type="button"
+            onClick={() =>
+              onChange({ commodity: "", variety: "", grade: "", arrivalDate: "" })
+            }
+            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              selection.commodity === ""
+                ? "border-[#1e5631] bg-[#1e5631] text-white"
+                : "border-[#d8d2c5] bg-[#faf8f3] text-stone-700 hover:border-[#b7af9f]"
+            }`}
+          >
+            {t.allCrops}
+          </button>
+          {quickCrops.map((crop) => {
+            const active = selection.commodity === crop;
+            return (
+              <button
+                key={crop}
+                type="button"
+                onClick={() =>
+                  onChange({ commodity: crop, variety: "", grade: "", arrivalDate: "" })
+                }
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? "border-[#1e5631] bg-[#1e5631] text-white"
+                    : "border-[#d8d2c5] bg-[#faf8f3] text-stone-700 hover:border-[#b7af9f]"
+                }`}
+              >
+                {formatCropLabel(crop, lang)}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Primary Row: State, District, Crop, Sort */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
           id="filter-state"
@@ -129,26 +209,43 @@ export function FilterBar({ filters, selection, loading, lang, onChange, onReset
           }
         />
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="filter-sort" className="text-xs font-semibold text-stone-700">
             {t.sortBy}
           </label>
-          <select
-            id="filter-sort"
-            value={sortValue}
-            onChange={(e) => {
-              const [sortBy, sortOrder] = e.target.value.split(":") as [SortField, SortOrder];
-              onChange({ sortBy, sortOrder });
-            }}
-            className="min-h-[44px] w-full rounded-lg border border-[#d6d0c4] bg-[#fcfbf8] px-3 py-2 text-sm font-medium text-stone-900 transition focus:border-[#1e5631] focus:bg-white focus:ring-2 focus:ring-[#1e5631]/15 focus:outline-none"
-          >
-            <option value="modal_price:desc">{t.sortModalDesc}</option>
-            <option value="modal_price:asc">{t.sortModalAsc}</option>
-            <option value="max_price:desc">{t.sortMaxDesc}</option>
-            <option value="market:asc">{t.sortMarketAsc}</option>
-          </select>
+          <div className="relative min-w-0">
+            <select
+              id="filter-sort"
+              value={sortValue}
+              onChange={(e) => {
+                const [sortBy, sortOrder] = e.target.value.split(":") as [SortField, SortOrder];
+                onChange({ sortBy, sortOrder });
+              }}
+              className="min-h-[44px] w-full appearance-none truncate rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] py-2 pr-9 pl-3.5 text-sm font-medium text-stone-900 shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition hover:border-[#b9b1a1] focus:border-[#1e5631] focus:bg-white focus:ring-2 focus:ring-[#1e5631]/15 focus:outline-none"
+            >
+              <option value="modal_price:desc">{t.sortModalDesc}</option>
+              <option value="modal_price:asc">{t.sortModalAsc}</option>
+              <option value="max_price:desc">{t.sortMaxDesc}</option>
+              <option value="market:asc">{t.sortMarketAsc}</option>
+            </select>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-stone-500"
+            >
+              <path
+                fillRule="evenodd"
+                d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
         </div>
+      </div>
 
+      {/* Optional Refinements Row */}
+      <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#f2eee4] pt-3 sm:grid-cols-3">
         <SelectField
           id="filter-variety"
           label={t.variety}
@@ -181,16 +278,6 @@ export function FilterBar({ filters, selection, loading, lang, onChange, onReset
           formatOption={(opt) => formatArrivalDate(opt, lang)}
           onChange={(arrivalDate) => onChange({ arrivalDate })}
         />
-
-        <div className="flex items-end">
-          <button
-            type="button"
-            onClick={onReset}
-            className="min-h-[44px] w-full rounded-lg border border-[#d6d0c4] bg-[#f4f1e8] px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-[#eae5d7] active:bg-[#e1dbc9]"
-          >
-            {t.reset}
-          </button>
-        </div>
       </div>
     </section>
   );

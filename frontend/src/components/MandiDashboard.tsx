@@ -9,6 +9,7 @@ import type { FiltersResponse, PricesResponse, SortField, SortOrder } from "@/li
 import { EmptyState } from "./EmptyState";
 import { FilterBar, type FilterSelection } from "./FilterBar";
 import { FreshnessBanner } from "./FreshnessBanner";
+import { MarketSnapshot } from "./MarketSnapshot";
 import { PriceResults } from "./PriceResults";
 
 const DEFAULT_STATE = "Madhya Pradesh";
@@ -26,15 +27,8 @@ const DEFAULT_SELECTION: FilterSelection = {
 };
 
 /**
- * Interactive MandiProfit dashboard with top Hindi/English language toggle.
- *
- * Optimizations:
- * 1. Cancels superseded filter/price requests via `AbortController` so rapid mobile taps
- *    never overwrite newer results with slower older responses.
- * 2. Syncs filter state into URL query parameters (`router.replace`) so farmers can
- *    bookmark or share a specific mandi rate view directly.
- * 3. Reads `localStorage` language preference inside `useEffect` (after hydration) so
- *    Next.js server/client HTML matches cleanly without hydration mismatch warnings.
+ * Interactive MandiProfit dashboard with anchored mandi-green header,
+ * 1-tap popular crop shortcuts, market snapshot strip, and Hindi/English toggle.
  */
 export function MandiDashboard() {
   const router = useRouter();
@@ -185,181 +179,203 @@ export function MandiDashboard() {
   const hasOptionalFilters = Boolean(
     selection.variety || selection.grade || selection.arrivalDate,
   );
+  const highlightTopRate =
+    page === 1 &&
+    selection.sortBy === "modal_price" &&
+    selection.sortOrder === "desc" &&
+    (prices?.items.length ?? 0) > 1;
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-4 py-5 sm:gap-5 sm:px-6 sm:py-7">
-      {/* Grounded Masthead + Language Toggle */}
-      <header className="flex flex-col gap-3 border-b border-[#e2ddd0] pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            {/* Simple 2-stroke wheat-stalk mark grounding the agri/mandi identity */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5 text-[#1e5631]"
-            >
-              <path d="M12 21V9" />
-              <path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5Z" />
-              <path d="M12 13c3 0 5-2 5-5-3 0-5 2-5 5Z" />
-              <path d="M12 9c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4Z" />
-              <path d="M12 9c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4Z" />
-            </svg>
-            <span className="text-sm font-bold tracking-tight text-[#1e5631]">
-              {lang === "hi" ? "मंडी प्रॉफिट" : "MandiProfit"}
-            </span>
+    <div className="flex min-h-screen flex-col overflow-x-hidden">
+      {/* Grounded Full-Width Krishi Masthead */}
+      <header className="border-b border-[#0f2c18] bg-[#163d22] text-white">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-[#e8b44c]">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M12 21V9" />
+                  <path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5Z" />
+                  <path d="M12 13c3 0 5-2 5-5-3 0-5 2-5 5Z" />
+                  <path d="M12 9c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4Z" />
+                  <path d="M12 9c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4Z" />
+                </svg>
+              </span>
+              <span className="text-sm font-bold tracking-tight text-[#e8b44c]">
+                {lang === "hi" ? "मंडी प्रॉफिट" : "MandiProfit"}
+              </span>
+            </div>
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{t.title}</h1>
+            <p className="max-w-2xl text-xs text-emerald-100/85 sm:text-sm">{t.subtitle}</p>
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
-            {t.title}
-          </h1>
-          <p className="text-xs text-stone-600 sm:text-sm">{t.subtitle}</p>
-        </div>
 
-        <div
-          role="group"
-          aria-label={t.languageLabel}
-          className="inline-flex shrink-0 self-start rounded-lg border border-[#d6d0c4] bg-white p-0.5"
-        >
-          <button
-            type="button"
-            aria-pressed={lang === "hi"}
-            onClick={() => handleLanguageChange("hi")}
-            className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition sm:text-sm ${
-              lang === "hi"
-                ? "bg-[#1e5631] text-white"
-                : "text-stone-700 hover:bg-[#f4f1e8]"
-            }`}
+          <div
+            role="group"
+            aria-label={t.languageLabel}
+            className="inline-flex shrink-0 self-start rounded-xl border border-white/15 bg-black/20 p-1 sm:self-center"
           >
-            हिन्दी
-          </button>
-          <button
-            type="button"
-            aria-pressed={lang === "en"}
-            onClick={() => handleLanguageChange("en")}
-            className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition sm:text-sm ${
-              lang === "en"
-                ? "bg-[#1e5631] text-white"
-                : "text-stone-700 hover:bg-[#f4f1e8]"
-            }`}
-          >
-            English
-          </button>
+            <button
+              type="button"
+              aria-pressed={lang === "hi"}
+              onClick={() => handleLanguageChange("hi")}
+              className={`min-h-[36px] rounded-lg px-3.5 py-1 text-xs font-semibold transition sm:text-sm ${
+                lang === "hi"
+                  ? "bg-white text-[#163d22] shadow-2xs"
+                  : "text-emerald-100 hover:bg-white/10"
+              }`}
+            >
+              हिन्दी
+            </button>
+            <button
+              type="button"
+              aria-pressed={lang === "en"}
+              onClick={() => handleLanguageChange("en")}
+              className={`min-h-[36px] rounded-lg px-3.5 py-1 text-xs font-semibold transition sm:text-sm ${
+                lang === "en"
+                  ? "bg-white text-[#163d22] shadow-2xs"
+                  : "text-emerald-100 hover:bg-white/10"
+              }`}
+            >
+              English
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Freshness & Stale Warning */}
-      <FreshnessBanner
-        freshness={freshness}
-        resolvedDate={resolvedDate}
-        priceUnit={priceUnit}
-        lang={lang}
-      />
+      {/* Main Content Container */}
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-5 sm:gap-5 sm:px-6 sm:py-6">
+        {/* Freshness & Stale Warning */}
+        <FreshnessBanner
+          freshness={freshness}
+          resolvedDate={resolvedDate}
+          priceUnit={priceUnit}
+          lang={lang}
+        />
 
-      {/* Cascading Filters & Sort */}
-      <FilterBar
-        filters={filters}
-        selection={selection}
-        loading={loadingFilters}
-        lang={lang}
-        onChange={handleFilterChange}
-        onReset={handleResetAll}
-      />
+        {/* Search, Popular Crop Shortcuts & Filters */}
+        <FilterBar
+          filters={filters}
+          selection={selection}
+          loading={loadingFilters}
+          lang={lang}
+          onChange={handleFilterChange}
+          onReset={handleResetAll}
+        />
 
-      {/* Error State */}
-      {errorMessage && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
-        >
-          {errorMessage}
-        </div>
-      )}
-
-      {/* Results Header + Live Region */}
-      <section aria-live="polite" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 sm:text-sm">
-          <p>
-            {loadingPrices ? (
-              <span>{t.loadingRates}</span>
-            ) : lang === "hi" ? (
-              <span>
-                कुल <strong className="text-stone-900">{prices?.pagination.total_items ?? 0}</strong>{" "}
-                में से <strong className="text-stone-900">{prices?.items.length ?? 0}</strong> मंडी
-                भाव दिख रहे हैं
-              </span>
-            ) : (
-              <span>
-                Showing <strong className="text-stone-900">{prices?.items.length ?? 0}</strong> of{" "}
-                <strong className="text-stone-900">{prices?.pagination.total_items ?? 0}</strong>{" "}
-                mandi records
-              </span>
-            )}
-          </p>
-        </div>
-
-        {loadingPrices && !prices ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((skeleton) => (
-              <div
-                key={skeleton}
-                className="h-24 animate-pulse rounded-xl border border-[#e2ddd0] bg-white/80"
-              />
-            ))}
+        {/* Error State */}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+          >
+            {errorMessage}
           </div>
-        ) : prices && prices.items.length > 0 ? (
-          <>
-            <PriceResults items={prices.items} lang={lang} />
-
-            {/* Pagination */}
-            {prices.pagination.total_pages > 1 && (
-              <nav
-                aria-label="Pagination"
-                className="flex items-center justify-between rounded-xl border border-[#e2ddd0] bg-white px-4 py-2.5 text-sm"
-              >
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-[40px] rounded-lg border border-[#d6d0c4] bg-[#faf8f2] px-3.5 font-semibold text-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {t.paginationPrev}
-                </button>
-                <span className="font-medium text-stone-700">
-                  {t.paginationPage} {prices.pagination.page} {t.paginationOf}{" "}
-                  {prices.pagination.total_pages}
-                </span>
-                <button
-                  type="button"
-                  disabled={page >= prices.pagination.total_pages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="min-h-[40px] rounded-lg border border-[#d6d0c4] bg-[#faf8f2] px-3.5 font-semibold text-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {t.paginationNext}
-                </button>
-              </nav>
-            )}
-          </>
-        ) : (
-          !loadingPrices && (
-            <EmptyState
-              hasOptionalFilters={hasOptionalFilters}
-              lang={lang}
-              onClearOptional={handleClearOptional}
-              onResetAll={handleResetAll}
-            />
-          )
         )}
-      </section>
 
-      {/* PRD Required Disclaimer Footer */}
-      <footer className="mt-auto border-t border-[#e2ddd0] pt-4 text-xs text-stone-600">
-        <p>{lang === "en" && prices?.disclaimer ? prices.disclaimer : t.disclaimerFallback}</p>
-        <p className="mt-1 text-stone-500">{t.sourceFooter}</p>
-      </footer>
-    </main>
+        {/* Market Snapshot + Rate Comparison */}
+        <section aria-live="polite" className="space-y-4">
+          {!loadingPrices && prices && prices.items.length > 0 && (
+            <MarketSnapshot
+              items={prices.items}
+              totalItems={prices.pagination.total_items}
+              lang={lang}
+            />
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 sm:text-sm">
+            <p>
+              {loadingPrices ? (
+                <span>{t.loadingRates}</span>
+              ) : lang === "hi" ? (
+                <span>
+                  कुल{" "}
+                  <strong className="text-stone-900">{prices?.pagination.total_items ?? 0}</strong>{" "}
+                  में से <strong className="text-stone-900">{prices?.items.length ?? 0}</strong>{" "}
+                  मंडी भाव दिख रहे हैं
+                </span>
+              ) : (
+                <span>
+                  Showing <strong className="text-stone-900">{prices?.items.length ?? 0}</strong> of{" "}
+                  <strong className="text-stone-900">{prices?.pagination.total_items ?? 0}</strong>{" "}
+                  mandi records
+                </span>
+              )}
+            </p>
+          </div>
+
+          {loadingPrices && !prices ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((skeleton) => (
+                <div
+                  key={skeleton}
+                  className="h-24 animate-pulse rounded-2xl border border-[#dfd9cb] bg-white/80"
+                />
+              ))}
+            </div>
+          ) : prices && prices.items.length > 0 ? (
+            <>
+              <PriceResults
+                items={prices.items}
+                lang={lang}
+                highlightTopRate={highlightTopRate}
+              />
+
+              {/* Pagination */}
+              {prices.pagination.total_pages > 1 && (
+                <nav
+                  aria-label="Pagination"
+                  className="flex items-center justify-between rounded-xl border border-[#dfd9cb] bg-white px-4 py-2.5 text-sm shadow-[0_1px_3px_rgba(28,25,23,0.04)]"
+                >
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="min-h-[40px] rounded-lg border border-[#d6d0c4] bg-[#faf8f2] px-3.5 font-semibold text-stone-800 transition hover:bg-[#f0ece1] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {t.paginationPrev}
+                  </button>
+                  <span className="font-medium text-stone-700">
+                    {t.paginationPage} {prices.pagination.page} {t.paginationOf}{" "}
+                    {prices.pagination.total_pages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={page >= prices.pagination.total_pages}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="min-h-[40px] rounded-lg border border-[#d6d0c4] bg-[#faf8f2] px-3.5 font-semibold text-stone-800 transition hover:bg-[#f0ece1] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {t.paginationNext}
+                  </button>
+                </nav>
+              )}
+            </>
+          ) : (
+            !loadingPrices && (
+              <EmptyState
+                hasOptionalFilters={hasOptionalFilters}
+                lang={lang}
+                onClearOptional={handleClearOptional}
+                onResetAll={handleResetAll}
+              />
+            )
+          )}
+        </section>
+
+        {/* PRD Required Disclaimer Footer */}
+        <footer className="mt-auto border-t border-[#e2ddd0] pt-4 text-xs text-stone-600">
+          <p>{lang === "en" && prices?.disclaimer ? prices.disclaimer : t.disclaimerFallback}</p>
+          <p className="mt-1 text-stone-500">{t.sourceFooter}</p>
+        </footer>
+      </main>
+    </div>
   );
 }
